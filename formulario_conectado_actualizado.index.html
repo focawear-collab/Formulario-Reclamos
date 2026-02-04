@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 Registro de Incidencias - Control de Calidad</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #FF3B30;
+            --primary-dark: #C91E14;
+            --bg: #0A0A0A;
+            --surface: #1C1C1E;
+            --border: #2C2C2E;
+            --text: #FFFFFF;
+            --text-dim: #98989D;
+            --success: #30D158;
+            --warning: #FFD60A;
+        }
+        
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 24px 0 32px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        
+        h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+        
+        .timer {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 12px;
+            font-family: 'Space Mono', monospace;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .required {
+            color: var(--primary);
+            margin-left: 4px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 16px;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #252527;
+        }
+        
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 44px;
+        }
+        
+        .severity-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        
+        .severity-btn {
+            padding: 12px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .severity-btn:hover {
+            border-color: var(--primary);
+        }
+        
+        .severity-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .compliance-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        
+        .toggle-btn {
+            padding: 12px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .toggle-btn.active {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+        
+        .money-input {
+            position: relative;
+        }
+        
+        .money-input::before {
+            content: '$';
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+        
+        .money-input input {
+            padding-left: 32px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 16px rgba(255, 59, 48, 0.3);
+        }
+        
+        .submit-btn:active {
+            transform: scale(0.98);
+            background: var(--primary-dark);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+        
+        .checkmark {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--success);
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            animation: scaleIn 0.3s ease;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        
+        .alert {
+            background: var(--warning);
+            color: var(--bg);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .error-message {
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔥 Control de Calidad</h1>
+            <p class="subtitle">Registro de Incidencias</p>
+            <div class="timer">⏱️ <span id="timer">0:00</span></div>
+        </header>
+        
+        <div class="error-message" id="errorMessage"></div>
+        
+        <form id="incidentForm">
+            <!-- CONTEXTO -->
+            <div class="form-group">
+                <label>Sucursal<span class="required">*</span></label>
+                <select name="sucursal" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="Local A">Local A</option>
+                    <option value="Local B">Local B</option>
+                    <option value="Desarrollo">Desarrollo</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Tu Nombre<span class="required">*</span></label>
+                <input type="text" name="responsable" placeholder="Ej: Juan Pérez" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Canal<span class="required">*</span></label>
+                <select name="canal" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="Uber Eats">🟢 Uber Eats</option>
+                    <option value="Justo">🟣 Justo</option>
+                    <option value="Presencial">🏪 Presencial</option>
+                    <option value="WhatsApp">💬 WhatsApp</option>
+                    <option value="Instagram">📸 Instagram</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>N° Pedido</label>
+                <input type="text" name="numero_pedido" placeholder="Ej: UE-12345">
+            </div>
+            
+            <!-- EL PROBLEMA -->
+            <div class="form-group">
+                <label>Tipo de Error<span class="required">*</span></label>
+                <select name="tipo_error" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="Faltante">📦 Faltante</option>
+                    <option value="Producto Frío">🧊 Producto Frío</option>
+                    <option value="Pollo Crudo">🍗 Pollo Crudo</option>
+                    <option value="Atraso Delivery">⏰ Atraso Delivery</option>
+                    <option value="No llegó+Entregado">🚨 No llegó pero marcado Entregado</option>
+                    <option value="Otro">❓ Otro</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Severidad<span class="required">*</span></label>
+                <div class="severity-grid">
+                    <div class="severity-btn" data-value="S1-Leve">
+                        <div>😊</div>
+                        <div>Leve</div>
+                    </div>
+                    <div class="severity-btn" data-value="S2-Grave">
+                        <div>😟</div>
+                        <div>Grave</div>
+                    </div>
+                    <div class="severity-btn" data-value="S3-Crítico">
+                        <div>🔥</div>
+                        <div>Crítico</div>
+                    </div>
+                </div>
+                <input type="hidden" name="severidad" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Área Culpable<span class="required">*</span></label>
+                <select name="area_culpable" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="Cocina">👨‍🍳 Cocina</option>
+                    <option value="Empaque">📦 Empaque</option>
+                    <option value="Delivery App">📱 App Delivery</option>
+                    <option value="Rider Propio">🏍️ Rider Propio</option>
+                    <option value="Salón">🪑 Salón</option>
+                </select>
+            </div>
+            
+            <!-- LA SOLUCIÓN -->
+            <div class="form-group">
+                <label>Acción Tomada<span class="required">*</span></label>
+                <select name="accion_tomada" id="accionTomada" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="Reenvío">🚀 Reenvío</option>
+                    <option value="Devolución $">💰 Devolución $</option>
+                    <option value="Cupón">🎟️ Cupón</option>
+                    <option value="Solo Disculpas">💬 Solo Disculpas</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="costoReposicionGroup" style="display: none;">
+                <label>Costo Reposición ($)</label>
+                <div class="money-input">
+                    <input type="number" name="costo_reposicion" placeholder="0" min="0" step="100" value="0">
+                </div>
+            </div>
+            
+            <div class="form-group" id="montoDevolucionGroup" style="display: none;">
+                <label>Monto Devolución ($)</label>
+                <div class="money-input">
+                    <input type="number" name="monto_devolucion" placeholder="0" min="0" step="100" value="0">
+                </div>
+            </div>
+            
+            <div class="form-group" id="valorCuponGroup" style="display: none;">
+                <label>Valor Cupón Emitido ($)</label>
+                <div class="money-input">
+                    <input type="number" name="valor_cupon" placeholder="0" min="0" step="100" value="0">
+                </div>
+            </div>
+            
+            <!-- COMPLIANCE -->
+            <div class="alert" id="posAlert" style="display: none;">
+                ⚠️ CRÍTICO: Debes registrar esta cortesía en el POS
+            </div>
+            
+            <div class="form-group" id="registroPOSGroup" style="display: none;">
+                <label>¿Registrado en POS?<span class="required">*</span></label>
+                <div class="compliance-grid">
+                    <div class="toggle-btn" data-field="registro_pos" data-value="SÍ">✅ SÍ</div>
+                    <div class="toggle-btn" data-field="registro_pos" data-value="NO">❌ NO</div>
+                </div>
+                <input type="hidden" name="registro_pos" value="NO">
+            </div>
+            
+            <div class="form-group" id="fotoCocinaGroup" style="display: none;">
+                <label>¿Foto a Cocina?</label>
+                <div class="compliance-grid">
+                    <div class="toggle-btn" data-field="foto_cocina" data-value="SÍ">📸 SÍ</div>
+                    <div class="toggle-btn" data-field="foto_cocina" data-value="NO">❌ NO</div>
+                </div>
+                <input type="hidden" name="foto_cocina" value="NO">
+            </div>
+            
+            <div class="form-group">
+                <label>¿Escalado a Admin?</label>
+                <div class="compliance-grid">
+                    <div class="toggle-btn" data-field="escalado_admin" data-value="SÍ">🚨 SÍ</div>
+                    <div class="toggle-btn" data-field="escalado_admin" data-value="NO">❌ NO</div>
+                </div>
+                <input type="hidden" name="escalado_admin" value="NO">
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submitBtn">Enviar Registro</button>
+        </form>
+        
+        <div class="success-message" id="successMessage">
+            <div class="checkmark">✓</div>
+            <h2 style="margin-bottom: 8px;">¡Registrado!</h2>
+            <p style="color: var(--text-dim); margin-bottom: 8px;">El incidente se guardó en Google Sheets</p>
+            <p style="color: var(--text-dim); font-size: 12px;" id="timestampDisplay"></p>
+            <button class="submit-btn" onclick="resetForm()" style="margin-top: 24px;">Nuevo Registro</button>
+        </div>
+    </div>
+    
+    <script>
+        // ⚠️ IMPORTANTE: Reemplaza esta URL con la URL de tu Google Apps Script deployment
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby3N7fby3Or4Lktc_YUqP3b0UVy9rIbBapviOFXinjOAmturLaus_jVrS28QQzpOOO_9g/exec';
+        
+        // Timer
+        let startTime = Date.now();
+        setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+        
+        // Severity buttons
+        document.querySelectorAll('.severity-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.severity-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelector('input[name="severidad"]').value = this.dataset.value;
+            });
+        });
+        
+        // Toggle buttons
+        document.querySelectorAll('.toggle-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const field = this.dataset.field;
+                document.querySelectorAll(`[data-field="${field}"]`).forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelector(`input[name="${field}"]`).value = this.dataset.value;
+            });
+        });
+        
+        // Conditional fields based on action
+        document.getElementById('accionTomada').addEventListener('change', function() {
+            const value = this.value;
+            
+            // Reset all conditional fields
+            document.getElementById('costoReposicionGroup').style.display = 'none';
+            document.getElementById('montoDevolucionGroup').style.display = 'none';
+            document.getElementById('valorCuponGroup').style.display = 'none';
+            document.getElementById('registroPOSGroup').style.display = 'none';
+            document.getElementById('posAlert').style.display = 'none';
+            
+            // Show relevant fields
+            if (value === 'Reenvío') {
+                document.getElementById('costoReposicionGroup').style.display = 'block';
+                document.getElementById('registroPOSGroup').style.display = 'block';
+                document.getElementById('posAlert').style.display = 'block';
+            } else if (value === 'Devolución $') {
+                document.getElementById('montoDevolucionGroup').style.display = 'block';
+            } else if (value === 'Cupón') {
+                document.getElementById('valorCuponGroup').style.display = 'block';
+                document.getElementById('registroPOSGroup').style.display = 'block';
+                document.getElementById('posAlert').style.display = 'block';
+            }
+        });
+        
+        // Show photo field for kitchen/packaging errors
+        document.querySelector('select[name="area_culpable"]').addEventListener('change', function() {
+            const area = this.value;
+            if (area === 'Cocina' || area === 'Empaque') {
+                document.getElementById('fotoCocinaGroup').style.display = 'block';
+            } else {
+                document.getElementById('fotoCocinaGroup').style.display = 'none';
+            }
+        });
+        
+        // Form submission
+        document.getElementById('incidentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Validar que se configuró la URL
+            if (SCRIPT_URL === 'YOUR_SCRIPT_URL_HERE') {
+                showError('ERROR: Debes configurar SCRIPT_URL en el código HTML. Lee las instrucciones de instalación.');
+                return;
+            }
+            
+            // Collect form data
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            // Validar campos requeridos
+            if (!data.severidad) {
+                showError('Por favor selecciona la severidad del incidente');
+                return;
+            }
+            
+            // Deshabilitar botón de envío
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span> Enviando...';
+            
+            try {
+                // Enviar a Google Sheets
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Importante para Google Apps Script
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                // Como usamos no-cors, no podemos leer la respuesta
+                // Asumimos que funcionó si no hubo error
+                console.log('Datos enviados:', data);
+                
+                // Mostrar mensaje de éxito
+                document.getElementById('incidentForm').style.display = 'none';
+                document.getElementById('successMessage').classList.add('show');
+                document.getElementById('timestampDisplay').textContent = 
+                    'Enviado: ' + new Date().toLocaleString('es-CL', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Error al enviar. Verifica tu conexión a internet e intenta de nuevo.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Enviar Registro';
+            }
+        });
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.classList.add('show');
+            setTimeout(() => {
+                errorDiv.classList.remove('show');
+            }, 5000);
+        }
+        
+        function resetForm() {
+            document.getElementById('incidentForm').reset();
+            document.querySelectorAll('.severity-btn, .toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('incidentForm').style.display = 'block';
+            document.getElementById('successMessage').classList.remove('show');
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').textContent = 'Enviar Registro';
+            
+            // Reset hidden fields
+            document.querySelector('input[name="severidad"]').value = '';
+            document.querySelector('input[name="registro_pos"]').value = 'NO';
+            document.querySelector('input[name="foto_cocina"]').value = 'NO';
+            document.querySelector('input[name="escalado_admin"]').value = 'NO';
+            
+            startTime = Date.now();
+        }
+    </script>
+</body>
+</html>
